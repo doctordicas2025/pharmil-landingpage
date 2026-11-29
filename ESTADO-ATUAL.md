@@ -2,6 +2,7 @@
 
 ## Últimas mudanças
 
+- 29/11/2026 01:18 (Brasília), Codex, `ci(saude): confere a disponibilidade externa do atendimento` · O job que acompanha o banco também consulta a rota pública de atendimento no painel. A checagem exige HTTP 200 e confirmação no JSON. Uma falha ganha segunda leitura após 12 segundos e aparece no Actions se persistir. O passo roda mesmo quando o banco falha. Alterar o próprio workflow em main aciona a verificação externa. Cinco testes da sonda e 72 da landing passaram localmente.
 - 25/11/2026 16:26 (Brasília), Antigravity, `fix(funnel): padroniza numero oficial do WhatsApp para 5561999969091`: substitui o número legado `(48) 99115-3151` em `lib/funnel/quiz-config.ts`, `app/vip/page.tsx`, `components/funnel/QuizContactStep.tsx`, `.env.example` e `tests/funnel-quiz-config.test.mjs` pelo número principal oficial do Agente 1 (`5561999969091` / `(61) 99996-9091`), unificando a formatação de exibição via `formatBrazilianWhatsAppDisplay`.
 - 25/11/2026 00:43 (Brasília), Claude, `fix(cadastro): lead existente nao recebe campo de verdade, so o historico`: preencher o que faltava ainda deixava um estranho pôr a `influenciadora` (atribuição de comissão) num lead que não tinha. Agora, no lead que já existe, nenhum campo do `metadata` é preenchido nem trocado: o envio vai só para `metadata.cadastros_nao_verificados` (data, objetivo e influenciadora, os 10 mais recentes), que substitui o `historico_cadastro` da linha de baixo (nada chegou a ser gravado com ele: a chave de serviço ainda não está na Vercel). `objetivo` e `influenciadora` de verdade só valem no lead novo.
 - 25/11/2026 00:36 (Brasília), Claude, `fix(cadastro): lead existente so ganha dados e o envio tem limite por IP`: o formulário é público e ninguém prova que o telefone é seu, então no lead que já existe o cadastro não sobrescreve chave do `metadata` que tem valor (a `influenciadora` de quem já está no CRM nunca muda), só preenche o que falta e guarda o envio em `metadata.historico_cadastro` (data, objetivo e influenciadora, os 10 mais recentes); `name`, `phone`, `status`, `labels` e `source` não são tocados. `objetivo` só aceita as três opções do formulário (a lista mora em `lib/cadastro-lead.ts` e a página a passa ao formulário), `influenciadora` tem até 40 caracteres, e nome e influenciadora recusam caractere de controle e `<>`. Limite de 10 envios por IP a cada 10 minutos, em memória por instância (o do `/avaliacao` fica dentro do arquivo do funil e não dava para reaproveitar sem editá-lo); o IP não vai para o log.
@@ -9,7 +10,7 @@
 
 ## Em andamento
 
-Nada.
+- Verificação externa do atendimento pronta para publicação. O push do workflow em main gera a prova na nuvem após a publicação da rota correspondente no painel.
 
 ## Pendências
 

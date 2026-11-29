@@ -1,14 +1,17 @@
 # Alarme de queda do banco da Pharmil (25/11/2026).
 #
-# A cada 5 minutos, de fora do Supabase, pergunta ao painel se o banco responde. Quem confere o banco e avisa a
-# equipe é o painel; aqui o job falha quando a resposta não é 200, e o GitHub manda o e-mail de falha à conta.
-# Não usa segredo nem o código deste repositório.
+# O GitHub consulta de fora as duas sondas públicas do painel. O painel conserva o alarme do banco.
+# Uma falha confirmada no atendimento aparece no mesmo job e nas notificações de falha do Actions.
 #
-# Limites: o GitHub pode atrasar a execução agendada alguns minutos e desliga o agendamento de um repositório
+# Limites: o GitHub pode atrasar a execução agendada em horas e desliga o agendamento de um repositório
 # que fica 60 dias sem commit (reativar na aba Actions).
 name: Saúde do banco
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/saude-do-banco.yml'
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
@@ -17,7 +20,7 @@ permissions: {}
 
 jobs:
   conferir:
-    name: Painel confirma o banco de pé
+    name: Conferir banco e atendimento
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -29,3 +32,32 @@ jobs:
             echo "::error::O painel não confirmou o banco de pé (HTTP ${codigo})."
             exit 1
           fi
+
+      - name: Conferir disponibilidade do atendimento
+        if: ${{ !cancelled() }}
+        shell: python
+        run: |
+          import json
+          import subprocess
+          import time
+
+          for tentativa in range(2):
+              if tentativa:
+                  time.sleep(12)
+              resposta = subprocess.run(
+                  ["curl", "--disable", "--silent", "--proto", "=https", "--max-time", "20", "--max-filesize", "1024",
+                   "--write-out", "\n%{http_code}", "--", "https://dashboard.pharmilmed.com/api/saude/atendimento"],
+                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+              )
+              corpo, _, status = resposta.stdout.rpartition(b"\n")
+              if resposta.returncode or status != b"200" or len(corpo) > 1024:
+                  continue
+              try:
+                  saude = json.loads(corpo)
+              except ValueError:
+                  continue
+              if isinstance(saude, dict) and saude.get("ok") is True:
+                  print("Atendimento disponível.")
+                  raise SystemExit(0)
+          print("::error::O painel não confirmou o atendimento em duas leituras externas. Confira a disponibilidade do serviço.")
+          raise SystemExit(1)
