@@ -2,7 +2,13 @@
 
 .cold-chain {
   margin-top: clamp(56px, 8vw, 92px);
-  background: var(--color-navy);
+  background:
+    radial-gradient(
+      52% 65% at 88% 12%,
+      color-mix(in oklch, var(--color-navy-light) 72%, transparent) 0%,
+      transparent 70%
+    ),
+    var(--color-navy);
   color: var(--color-paper);
 }
 
@@ -45,15 +51,17 @@
 .cold-chain__figure img {
   width: 100%;
   height: auto;
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   object-fit: cover;
+  outline: 1px solid rgb(255 255 255 / 0.14);
+  outline-offset: -1px;
 }
 
 .cold-chain__figure figcaption {
   margin-top: 14px;
-  color: color-mix(in oklch, var(--color-paper) 62%, transparent);
+  color: color-mix(in oklch, var(--color-paper) 68%, transparent);
   font-size: 0.8rem;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 /* --- Como pedir --- */
@@ -74,10 +82,16 @@
 }
 
 .order-step {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: auto auto 1fr;
+  grid-template-rows: subgrid;
+  gap: 6px;
   padding: 24px 22px;
-  border: 1px solid var(--color-line);
-  border-radius: 22px;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  border-radius: var(--radius-card);
   background: var(--color-paper);
+  box-shadow: var(--shadow-rest);
 }
 
 .order-step__number {
@@ -137,8 +151,8 @@
 
 .network__list li {
   padding: 18px 20px;
-  border: 1px solid var(--color-line);
-  border-radius: 18px;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  border-radius: calc(var(--radius-card) - var(--space-1));
   background: var(--color-surface);
 }
 
@@ -176,10 +190,15 @@
 
 .testimonial {
   position: relative;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: auto 1fr auto;
+  grid-template-rows: subgrid;
   padding: 26px 24px 22px;
-  border: 1px solid var(--color-line);
-  border-radius: 22px;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  border-radius: var(--radius-card);
   background: var(--color-paper);
+  box-shadow: var(--shadow-rest);
 }
 
 .testimonial__mark {
@@ -241,9 +260,23 @@
   align-items: center;
   gap: clamp(24px, 4vw, 48px);
   padding: clamp(32px, 5vw, 54px);
-  border-radius: 28px;
-  background: var(--color-red);
+  border-radius: var(--radius-band);
+  background:
+    radial-gradient(
+      55% 80% at 92% 10%,
+      color-mix(in oklch, var(--color-orange) 46%, transparent) 0%,
+      transparent 68%
+    ),
+    linear-gradient(135deg, var(--color-wine), var(--color-red));
+  background:
+    radial-gradient(
+      55% 80% at 92% 10%,
+      color-mix(in oklch, var(--color-orange) 46%, transparent) 0%,
+      transparent 68%
+    ),
+    linear-gradient(135deg in oklch, var(--color-wine), var(--color-red));
   color: var(--color-paper);
+  box-shadow: var(--shadow-lift-strong);
 }
 
 .final-cta__title {

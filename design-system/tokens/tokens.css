@@ -35,7 +35,9 @@
   --color-ink: oklch(0.2 0.015 265);
   --color-muted: oklch(0.5 0.015 265);
   --color-line: oklch(0.9 0.006 250);
-  --color-focus: oklch(0.72 0.21 45);
+  /* Anel de foco: wine da 6:1 sobre o papel. O laranja pleno (2.8:1) reprova
+     no claro e so volta nas superficies escuras, em base.css. */
+  --color-focus: var(--color-wine);
 
   /* Hierarquia de texto em tres niveis. `subtle` fecha a lacuna que o
      sistema tinha: antes `muted` acumulava secundario e metadado. */
@@ -54,14 +56,14 @@
   --tint-photo: #fefefe;
 
   /* ---- Tipografia --------------------------------------------------- */
-  --font-display-family: var(--font-brand), Arial, sans-serif;
-  --font-body-family: var(--font-brand), Arial, sans-serif;
+  --font-display-family: var(--font-brand), Inter, system-ui, -apple-system, sans-serif;
+  --font-body-family: var(--font-brand), Inter, system-ui, -apple-system, sans-serif;
 
   /* Peso carrega a hierarquia, nao o tamanho sozinho. */
-  --weight-display: 900;
-  --weight-strong: 800;
-  --weight-medium: 700;
-  --weight-soft: 600;
+  --weight-display: 800;
+  --weight-strong: 700;
+  --weight-medium: 600;
+  --weight-soft: 500;
   --weight-body: 400;
 
   /* Tracking: negativo fecha display, positivo abre label. */

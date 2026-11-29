@@ -9,7 +9,8 @@
   color: var(--color-ink);
   font-size: clamp(1.9rem, 3.6vw, 3rem);
   font-weight: 900;
-  line-height: 1;
+  /* Manrope: com 1 cravado os acentos encostavam na linha de cima. */
+  line-height: 1.05;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
@@ -38,6 +39,7 @@
   align-items: center;
   gap: 16px;
   width: 100%;
+  height: 100%;
   padding: 16px;
   border: 1px solid rgb(0 0 0 / 0.12);
   border-radius: var(--radius-card);
@@ -48,9 +50,15 @@
     box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.category-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 1.2rem 2.4rem color-mix(in oklch, var(--color-wine) 14%, transparent);
+@media (hover: hover) {
+  .category-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.category-card:active {
+  transform: scale(0.98);
 }
 
 /* A foto de estudio e quadrada como a miniatura e a preenche inteira. */
@@ -59,7 +67,8 @@
   overflow: hidden;
   width: 74px;
   height: 74px;
-  border-radius: calc(var(--radius-card) - var(--space-4));
+  /* Concentrico: raio do cartao menos o padding real dele (16px). */
+  border-radius: calc(var(--radius-card) - var(--space-5));
   background: var(--color-surface);
 }
 
@@ -100,20 +109,94 @@
   margin-top: 10px;
 }
 
+@property --shop-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --shop-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .shop__filters {
   display: flex;
   flex-wrap: wrap;
+  flex-wrap: balance;
   gap: 10px;
   margin-top: clamp(24px, 3vw, 32px);
 }
 
+@media (max-width: 40rem) {
+  .shop__filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    --fade-size: 2.25rem;
+    scroll-padding-inline: var(--fade-size);
+  }
+
+  .shop__filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  @supports not (animation-timeline: scroll(self inline)) {
+    .shop__filters {
+      -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+      mask-image: linear-gradient(90deg, #000 85%, transparent);
+    }
+  }
+
+  @supports (animation-timeline: scroll(self inline)) {
+    .shop__filters {
+      -webkit-mask:
+        linear-gradient(#000, #000) no-clip subtract,
+        linear-gradient(to right, #000, transparent) 0 0 / var(--shop-fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, #000) 100% 0 / var(--shop-fade-end) 100% no-repeat no-clip;
+      mask:
+        linear-gradient(#000, #000) no-clip subtract,
+        linear-gradient(to right, #000, transparent) 0 0 / var(--shop-fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, #000) 100% 0 / var(--shop-fade-end) 100% no-repeat no-clip;
+      animation: shopFadeStart linear both, shopFadeEnd linear both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    }
+  }
+}
+
+@keyframes shopFadeStart {
+  to {
+    --shop-fade-start: var(--fade-size);
+  }
+}
+
+@keyframes shopFadeEnd {
+  from {
+    --shop-fade-end: var(--fade-size);
+  }
+}
+
 .shop__grid {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+  gap: 20px;
   margin: clamp(22px, 3vw, 30px) 0 0;
   padding: 0;
   list-style: none;
+}
+
+.shop__grid > .ds-card {
+  padding: 0;
+  border-color: rgb(0 0 0 / 0.1);
+}
+
+.shop__grid > .ds-card .ds-card__media {
+  outline: 1px solid rgb(0 0 0 / 0.08);
+  outline-offset: -1px;
 }
 
 .product__name {
@@ -193,6 +276,3 @@
   outline-offset: -3px;
 }
 
-.shop__grid > .ds-card {
-  padding: 0;
-}

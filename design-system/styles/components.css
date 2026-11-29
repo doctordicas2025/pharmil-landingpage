@@ -81,7 +81,7 @@
 }
 
 .ds-button:active:not(:disabled) {
-  transform: translateY(-1px);
+  transform: scale(0.96);
 }
 
 .ds-button:focus-visible {
@@ -101,6 +101,14 @@
 .ds-button--secondary:disabled {
   border-color: var(--color-line);
   background: transparent;
+}
+
+/* Icone e texto dividem a mesma linha: o reset global deixa todo svg em
+   bloco, e sem isto o icone sobe para cima do rotulo. */
+.ds-button__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .ds-button__label.is-hidden {
@@ -201,6 +209,20 @@
   white-space: nowrap;
 }
 
+/* Em tela estreita o rotulo longo fecha o tracking e pode quebrar, em vez de
+   empurrar a pagina para o lado. */
+@media (max-width: 24rem) {
+  .ds-dot-pill {
+    padding-inline: var(--space-4);
+    letter-spacing: var(--tracking-label);
+    white-space: normal;
+  }
+
+  .ds-dot-pill > span {
+    flex: 0 0 auto;
+  }
+}
+
 .ds-dot-pill > span {
   width: 7px;
   height: 7px;
@@ -213,8 +235,10 @@
 .ds-filter {
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: var(--space-2);
   padding: 11px var(--space-7);
+  white-space: nowrap;
   border: var(--border-strong);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -281,12 +305,18 @@
   display: flex;
   overflow: hidden;
   flex-direction: column;
-  border: var(--border);
+  border: 1px solid rgb(0 0 0 / 0.1);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-rest);
   transition: transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
+}
+
+@supports (corner-shape: squircle) {
+  .ds-card {
+    corner-shape: squircle;
+  }
 }
 
 .ds-card--paper { background: var(--color-paper); }

@@ -7,6 +7,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -19,6 +20,7 @@ body {
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body::selection {
@@ -66,6 +68,20 @@ p {
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 4px;
+}
+
+/* Sobre navy e ink o wine some: o anel volta ao laranja pleno. Na faixa
+   vermelha do CTA final, papel. */
+.cold-chain,
+.lp-proof,
+.calc-valiq,
+.site-footer,
+.funnel-inst-footer {
+  --color-focus: var(--color-orange);
+}
+
+.final-cta__inner {
+  --color-focus: var(--color-paper);
 }
 
 .skip-link {
@@ -191,15 +207,41 @@ p {
   border: 0;
 }
 
-/* A vitrine da hero fica fora da regra: sem as tres animacoes em conjunto o
-   objeto congela no meio do curso, separado da propria sombra. */
+/* Modern Web Guidance: opt-in para animacoes de entrada/scroll apenas quando
+   o usuario nao pediu movimento reduzido — sem martelar 0.01ms globalmente e
+   mantendo transicoes leves de cor/borda e o palco da vitrine funcionais. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pm-reveal {
+      animation: pmScrollReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+@keyframes pmScrollReveal {
+  from {
+    opacity: 0.01;
+    translate: 0 22px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *:not([data-float]):not([data-ground]):not([data-sway]),
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pm-reveal,
+  .hero__copy,
+  .funnel-intro,
+  .funnel-trust,
+  .funnel-institucional__hero,
+  .funnel-editorial-stage {
+    animation: none;
   }
 }

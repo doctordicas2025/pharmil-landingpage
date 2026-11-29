@@ -2,7 +2,7 @@
   position: sticky;
   z-index: 50;
   top: 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: 1px solid rgb(0 0 0 / 0.08);
   background: var(--color-paper);
 }
 
@@ -23,19 +23,24 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
+  width: 3.35rem;
+  height: 3.35rem;
   overflow: hidden;
   border-radius: var(--radius-pill);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
-/* A arte tem ~11% de margem transparente em volta do círculo; scale(1.16)
-   preenche o selo com equilíbrio sem cortar nenhum pixel do anel externo. */
+.brand:hover .brand__logo-crop,
+.lp-header__brand:hover .brand__logo-crop {
+  transform: scale(1.04);
+}
+
+/* A logo modernizada (1024x1024 RGBA) ja ocupa 96% do circulo com margem
+   anti-aliased exata, sem precisar de zoom artificial que corte o anel. */
 .brand__logo {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform: scale(1.16);
 }
 
 .desktop-nav {

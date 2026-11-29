@@ -148,19 +148,17 @@
 }
 
 .funnel-step-enter {
-  animation: funnelStepIn 340ms var(--ease-out) both;
+  animation: funnelStepIn 280ms var(--ease-out) both;
 }
 
 @keyframes funnelStepIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
-    filter: blur(2px);
+    translate: 0 10px;
   }
   to {
     opacity: 1;
-    transform: none;
-    filter: none;
+    translate: 0 0;
   }
 }
 
@@ -227,15 +225,30 @@
   }
 }
 
-.funnel-option:hover {
-  border-color: var(--color-wine);
-  background: var(--color-paper);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-rest);
+/* Hover so onde ha ponteiro: no toque ele ficava preso na opcao depois do tap. */
+@media (hover: hover) {
+  .funnel-option:hover {
+    border-color: var(--color-wine);
+    background: var(--color-paper);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-rest);
+  }
+
+  .funnel-option:hover .funnel-option__badge {
+    border-color: var(--color-wine);
+    background: var(--color-wine);
+    color: var(--color-paper);
+  }
+
+  .funnel-option:hover .funnel-option__arrow {
+    transform: translateX(4px);
+  }
 }
 
+/* Linha de largura cheia: 0.96 encolhia ~24px de cada vez; 0.98 da o mesmo
+   retorno tatil sem o salto. */
 .funnel-option:active {
-  transform: translateY(0);
+  transform: scale(0.98);
 }
 
 .funnel-option:focus-visible {
@@ -262,7 +275,6 @@
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
-.funnel-option:hover .funnel-option__badge,
 .funnel-option.is-selected .funnel-option__badge {
   border-color: var(--color-wine);
   background: var(--color-wine);
@@ -296,10 +308,6 @@
   place-items: center;
   color: var(--color-wine);
   transition: transform var(--dur-fast) var(--ease-out);
-}
-
-.funnel-option:hover .funnel-option__arrow {
-  transform: translateX(4px);
 }
 
 .funnel-back {
@@ -578,7 +586,111 @@
   line-height: 1.45;
 }
 
-/* ---- Rota /institucional (editorial tipográfico neutro) ---- */
+/* ---- Rota /institucional (editorial arquitetural com peca visual) ---- */
+
+.lp-header--editorial {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  max-width: none;
+  padding: var(--space-3) max(var(--page-gutter), calc((100% - var(--content-width)) / 2 + var(--page-gutter)));
+  border-bottom: var(--border-width) solid rgb(0 0 0 / 0.08);
+  background: var(--color-paper);
+}
+
+.lp-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+}
+
+.lp-header__wordmark {
+  display: grid;
+  line-height: 1.1;
+}
+
+.lp-header__wordmark strong {
+  color: var(--text-primary);
+  font-size: 1.02rem;
+  font-weight: var(--weight-display);
+  letter-spacing: -0.025em;
+}
+
+.lp-header__wordmark span {
+  color: var(--text-subtle);
+  font-size: 0.7rem;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lp-header__nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 32px);
+  margin-inline: auto;
+}
+
+.lp-header__nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: var(--size-sm);
+  font-weight: var(--weight-soft);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.lp-header__nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 8px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-orange);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 200ms var(--ease-out);
+}
+
+.lp-header__nav a:hover,
+.lp-header__nav a:focus-visible {
+  color: var(--color-wine);
+}
+
+.lp-header__nav a:hover::after,
+.lp-header__nav a:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@media (max-width: 52rem) {
+  .lp-header__nav {
+    display: none;
+  }
+}
+
+/* No celular a logo ja carrega o nome: o wordmark sai e o CTA fica compacto,
+   em uma linha so. */
+@media (max-width: 30rem) {
+  .lp-header--editorial .lp-header__wordmark {
+    display: none;
+  }
+
+  .lp-header--editorial .ds-button--sm {
+    white-space: nowrap;
+    padding-inline: var(--space-5);
+    font-size: var(--size-xs);
+    letter-spacing: 0.06em;
+  }
+}
 
 .funnel-institucional {
   min-height: 100vh;
@@ -589,17 +701,18 @@
 
 .funnel-institucional__band {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
+  border-bottom: var(--border-width) solid rgb(0 0 0 / 0.08);
   background:
     radial-gradient(
-      62% 55% at 86% 6%,
-      color-mix(in oklch, var(--color-orange) 16%, transparent) 0%,
-      transparent 62%
+      58% 52% at 88% 8%,
+      color-mix(in oklch, var(--color-orange) 14%, transparent) 0%,
+      transparent 60%
     ),
     radial-gradient(
-      70% 60% at 10% 96%,
-      color-mix(in oklch, var(--color-peach) 38%, transparent) 0%,
-      transparent 70%
+      62% 54% at 6% 96%,
+      color-mix(in oklch, var(--color-peach) 42%, transparent) 0%,
+      transparent 68%
     ),
     var(--color-paper);
 }
@@ -609,115 +722,339 @@
   z-index: 1;
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: clamp(36px, 6vw, 72px) var(--page-gutter);
+  padding: clamp(40px, 6.5vw, 84px) var(--page-gutter);
 }
 
 .funnel-institucional__grid {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   align-items: center;
-  gap: clamp(28px, 5vw, 56px);
+  gap: clamp(32px, 5vw, 68px);
+}
+
+@media (max-width: 58rem) {
+  .funnel-institucional__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .funnel-institucional__hero {
-  max-width: 40rem;
-  animation: pmRise 600ms var(--ease-out) both;
+  max-width: 41rem;
+  animation: pmRise 560ms var(--ease-out) both;
 }
 
 .funnel-institucional__title {
   margin-top: var(--space-6);
   color: var(--text-primary);
-  font-size: var(--size-title);
+  font-size: clamp(2.25rem, 4.4vw, 3.85rem);
   font-weight: var(--weight-display);
-  line-height: 1.02;
-  letter-spacing: var(--tracking-title);
+  /* Manrope tem x-height maior que a Archivo: abaixo de 1 os acentos da linha
+     de baixo encostam nas descendentes (c cedilha, g) da de cima. */
+  line-height: 1.03;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
+.funnel-institucional__title em {
+  color: var(--color-wine);
+  font-style: normal;
+}
+
 .funnel-institucional__lede {
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
+  max-width: 52ch;
   color: var(--text-secondary);
-  font-size: var(--size-lede);
-  line-height: 1.6;
+  font-size: clamp(1rem, 1.3vw, 1.14rem);
+  line-height: 1.62;
+  text-wrap: pretty;
 }
 
 .funnel-institucional__cta {
-  margin-top: var(--space-8);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 28px);
+  margin-top: var(--space-9);
 }
 
-.funnel-editorial-card {
-  padding: var(--space-7);
-  border: var(--border-width) solid rgb(0 0 0 / 0.12);
-  border-radius: var(--radius-card);
+/* Alvo de toque de 44px sem afastar o sublinhado do texto: o traco passa a
+   ser text-decoration, e nao a borda de baixo da caixa alta. */
+.funnel-institucional__anchor {
+  min-height: 44px;
+  border-bottom: 0;
+  font-size: var(--size-sm);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--color-wine) 30%, transparent);
+  text-decoration-thickness: var(--border-width-strong);
+  text-underline-offset: 6px;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+.funnel-institucional__anchor:hover {
+  text-decoration-color: var(--color-wine);
+}
+
+.funnel-institucional__meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-10) 0 0;
+  padding-top: var(--space-6);
+  border-top: var(--border-width) solid rgb(0 0 0 / 0.1);
+}
+
+.funnel-institucional__meta dt {
+  color: var(--color-orange-text);
+  font-size: var(--size-label);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.funnel-institucional__meta dd {
+  margin: 4px 0 0;
+  color: var(--text-primary);
+  font-size: var(--size-xs);
+  font-weight: var(--weight-soft);
+  line-height: 1.35;
+}
+
+/* Celular: o CTA ocupa a largura do polegar e os tres pilares viram linhas
+   rotulo/valor, em vez de seis linhas empilhadas que empurravam a foto. */
+@media (max-width: 34rem) {
+  .funnel-institucional__cta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+
+  .funnel-institucional__anchor {
+    align-self: center;
+  }
+
+  .funnel-institucional__meta {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: var(--space-9);
+    padding-top: 0;
+  }
+
+  .funnel-institucional__meta > div {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: var(--border-width) solid rgb(0 0 0 / 0.08);
+  }
+
+  .funnel-institucional__meta dd {
+    margin: 0;
+  }
+}
+
+/* Palco editorial com fotografia real + moldura concentrica e outline 1px */
+.funnel-editorial-stage {
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid rgb(0 0 0 / 0.1);
+  border-radius: calc(var(--radius-card) + var(--space-2));
   background: var(--color-paper);
-  box-shadow: var(--shadow-rest);
+  box-shadow: var(--shadow-lift);
   animation: pmRise 680ms var(--ease-out) both;
 }
 
-.funnel-editorial-card__title {
-  margin-top: var(--space-2);
-  color: var(--text-primary);
-  font-size: 1.2rem;
-  font-weight: var(--weight-strong);
-  line-height: 1.2;
-  letter-spacing: var(--tracking-tight);
-}
-
-.funnel-editorial-card__list {
-  display: grid;
-  gap: var(--space-3);
-  margin: var(--space-5) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.funnel-editorial-item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--border-width) solid rgb(0 0 0 / 0.1);
-  border-radius: calc(var(--radius-card) - var(--space-4));
+.funnel-editorial-stage__frame {
+  overflow: hidden;
+  border-radius: calc(var(--radius-card) + var(--space-2) - var(--space-3));
   background: var(--color-surface);
+  outline: 1px solid rgb(0 0 0 / 0.1);
+  outline-offset: -1px;
 }
 
-.funnel-editorial-item__index {
-  color: var(--color-orange-text);
-  font-size: var(--size-label);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-label);
-}
-
-.funnel-editorial-item strong {
+.funnel-editorial-stage__photo {
   display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.funnel-editorial-stage__caption {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-4) var(--space-3) var(--space-2);
+}
+
+.funnel-editorial-stage__tag {
   color: var(--text-primary);
   font-size: var(--size-sm);
   font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-tight);
 }
 
-.funnel-editorial-item p {
-  margin: 4px 0 0;
+.funnel-editorial-stage__caption p {
+  margin: 0;
   color: var(--text-secondary);
   font-size: var(--size-xs);
   line-height: 1.5;
 }
 
+/* Faixa editorial assimetrica: 01 / 02 / 03 sem grade de caixas iguais */
+.funnel-ledger {
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid rgb(0 0 0 / 0.08);
+}
+
+.funnel-ledger__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(28px, 5vw, 68px);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: clamp(52px, 7vw, 88px) var(--page-gutter);
+}
+
+@media (max-width: 56rem) {
+  .funnel-ledger__inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.funnel-ledger__intro {
+  position: sticky;
+  top: 6.5rem;
+}
+
+@media (max-width: 56rem) {
+  .funnel-ledger__intro {
+    position: static;
+  }
+}
+
+.funnel-ledger__title {
+  margin-top: var(--space-3);
+  max-width: 18ch;
+}
+
+.funnel-ledger__lede {
+  margin-top: var(--space-4);
+  max-width: 44ch;
+  color: var(--text-secondary);
+  font-size: var(--size-body);
+  line-height: 1.62;
+}
+
+.funnel-ledger__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-width) solid rgb(0 0 0 / 0.12);
+}
+
+.funnel-ledger__item {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: clamp(20px, 2.8vw, 30px) 0;
+  border-bottom: var(--border-width) solid rgb(0 0 0 / 0.12);
+}
+
+.funnel-ledger__index {
+  color: var(--color-wine);
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.funnel-ledger__item h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(1.12rem, 1.6vw, 1.32rem);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-tight);
+}
+
+.funnel-ledger__item p {
+  margin: var(--space-2) 0 0;
+  max-width: 54ch;
+  color: var(--text-secondary);
+  font-size: var(--size-sm);
+  line-height: 1.6;
+}
+
+/* Frentes institucionais com CSS subgrid para alinhamento exato entre irmas */
+.funnel-pillars-section__head {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 42rem;
+}
+
 .funnel-institucional__pillars {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: var(--space-6);
-  margin-top: var(--space-12);
+  margin-top: var(--space-9);
+}
+
+.funnel-pillar-card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: auto auto 1fr;
+  grid-template-rows: subgrid;
+  border-color: rgb(0 0 0 / 0.1);
+  box-shadow: none;
+}
+
+.funnel-pillar-card > .ds-card__body {
+  display: contents;
 }
 
 .funnel-pillar__body {
-  padding-bottom: var(--space-7);
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  gap: var(--space-3);
+  padding: var(--space-7);
 }
 
 .funnel-pillar__text {
-  margin-top: var(--space-2);
+  margin: 0;
   color: var(--text-secondary);
   font-size: var(--size-sm);
-  line-height: 1.55;
+  line-height: 1.6;
+}
+
+/* Ritmo da home: cada secao ja traz o proprio respiro, entao a faixa navy e o
+   rodape encostam na anterior em vez de somar duas margens. */
+.funnel-institucional .lp-proof,
+.funnel-institucional .funnel-inst-footer {
+  margin-top: 0;
+}
+
+.funnel-institucional__notice {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 56px) var(--page-gutter);
+}
+
+.funnel-institucional__notice .ds-notice {
+  max-width: 62rem;
+}
+
+.funnel-inst-footer__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.funnel-inst-footer__mark img {
+  border-radius: var(--radius-pill);
 }
 
 .funnel-manifesto-list {

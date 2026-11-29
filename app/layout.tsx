@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Manrope } from "next/font/google";
 
 import { getSiteUrl } from "@/lib/site-config";
 
 import "./globals.css";
 
-const brandFont = localFont({
-  src: [{ path: "./fonts/Archivo-Variable.ttf", weight: "100 900" }],
+const brandFont = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-brand",
   display: "swap",
 });
