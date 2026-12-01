@@ -1,5 +1,9 @@
 # Estado atual da landing page Pharmil
 
+## Escopo do trabalho dos agentes
+
+Siga o pedido e o contexto que o responsável já validou. Use os arquivos e dados do projeto para executar e conferir a entrega. Pesquise na web somente quando a pesquisa externa fizer parte do pedido. Se uma divergência concreta impedir a execução, apresente o fato e pergunte apenas sobre o ponto que muda o resultado.
+
 A landing concentra a apresentação institucional, o catálogo e os formulários de contato. O registro anterior continua disponível na revisão exata em que foi publicado. [Histórico de 29/11/2026](https://github.com/doctordicas2025/pharmil-landingpage/blob/bc8ae81f6444d00f4f6ff05b75d8f98dd5852fd2/ESTADO-ATUAL.md)
 
 ## Em andamento
