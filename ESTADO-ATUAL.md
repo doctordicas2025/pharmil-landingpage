@@ -18,6 +18,7 @@ A landing concentra a apresentação institucional, o catálogo e os formulário
 
 ## Últimas mudanças
 
+- 2026-12-01 18:53 · Codex · Ativada a entrada pelo kit de agentes e preservadas as instruções próprias do projeto.
 - 01/12/2026 15:53 Brasília · Codex · memória compactada e orientação de agentes compartilhada no repositório.
 - 01/12/2026 02:04 Brasília · GitHub Actions · a execução externa confirmou as duas verificações de banco e atendimento. [Execução e etapas](https://github.com/doctordicas2025/pharmil-landingpage/actions/runs/46580360212)
 - 29/11/2026 03:57 Brasília · Antigravity e Claude · `bc8ae81` reúne a identidade visual de 2026, a home editorial e os ajustes no catálogo e no funil.

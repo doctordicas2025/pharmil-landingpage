@@ -22,3 +22,8 @@ Leia [o estado do projeto](ESTADO-ATUAL.md) para retomar uma atividade. Escolha 
 10. Foto de produto com fundo branco em cima de fundo claro colorido: `mix-blend-mode: multiply` na `img` e `isolation: isolate` no cartão. Nunca em fundo escuro.
 
 Ao terminar uma mudança de interface, confira esses 10 itens no que alterou e diga quais aplicou.
+
+<!-- entrada-do-kit -->
+## Kit de agentes
+
+Use o kit de agentes em todo chat de trabalho deste projeto. Ao iniciar trabalho técnico, abra o SKILL.md da etapa em o catálogo de skills instalado no agente ou, em sessão autenticada, o kit de agentes privado do responsável. Aplique a orientação e reutilize a leitura enquanto a etapa continuar. Perguntas simples podem ser respondidas com o contexto já disponível. Use kit-planejar para arquitetura, kit-construir para implementação, kit-design para interface e kit-entregar para segurança e publicação. As outras entradas são kit-metodo, kit-depurar, kit-video, kit-copy e kit-estrategia.
