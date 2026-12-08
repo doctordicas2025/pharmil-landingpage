@@ -1,12 +1,9 @@
 // =============================================================
 // Pharmil Landing Page — Next.js 16 Proxy (Funnel Traffic Routing)
 //
-// Governa as rotas /avaliacao e /vip:
-// - Tráfego sem atribuição ou bot -> rewrite interno para /institucional
-//   (mantém a URL original na barra de endereços, sem redirect 307).
-// - Tráfego mobile atribuído em /vip -> redirect direto ao Grupo VIP.
-// - Tráfego atribuído em /avaliacao (e desktop em /vip) -> persiste
-//   cookie first-party de atribuição por 7 dias e libera a página.
+// /avaliacao é uma página pública. Parâmetros de campanha servem à atribuição.
+// /vip mantém as regras de atribuição e encaminhamento do convite.
+// Em acessos com atribuição, o cookie first-party dura 7 dias.
 // =============================================================
 
 import { NextResponse, type NextRequest } from "next/server";

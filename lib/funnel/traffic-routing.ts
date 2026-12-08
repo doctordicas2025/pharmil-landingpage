@@ -243,16 +243,14 @@ function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-function isProtectedFunnelPath(pathname: string): boolean {
-  return matchesPrefix(pathname, AVALIACAO_PREFIX) || matchesPrefix(pathname, VIP_PREFIX);
-}
-
 export function evaluateFunnelRoute(input: EvaluateFunnelRouteInput): FunnelRouteDecision {
-  if (!isProtectedFunnelPath(input.pathname)) {
+  const isQuiz = matchesPrefix(input.pathname, AVALIACAO_PREFIX);
+  const isVip = matchesPrefix(input.pathname, VIP_PREFIX);
+  if (!isQuiz && !isVip) {
     return { action: "pass" };
   }
 
-  if (isAutomatedBotRequest(input.userAgent, input.asNumber)) {
+  if (isVip && isAutomatedBotRequest(input.userAgent, input.asNumber)) {
     return {
       action: "rewrite",
       destination: INSTITUTIONAL_FALLBACK_PATH,
@@ -266,8 +264,11 @@ export function evaluateFunnelRoute(input: EvaluateFunnelRouteInput): FunnelRout
     input.nowMs,
   );
 
+  const hasAttribution = hasQualifiedCampaignAttribution(attribution);
+  if (isQuiz && !hasAttribution) return { action: "pass" };
+
   const strict = input.strictAttribution ?? true;
-  if (strict && !hasQualifiedCampaignAttribution(attribution)) {
+  if (isVip && strict && !hasAttribution) {
     return {
       action: "rewrite",
       destination: INSTITUTIONAL_FALLBACK_PATH,
@@ -278,7 +279,7 @@ export function evaluateFunnelRoute(input: EvaluateFunnelRouteInput): FunnelRout
   const serializedCookie = JSON.stringify(attribution);
 
   // Rota direta /vip: tráfego mobile atribuído vai direto ao Grupo VIP em 1 clique.
-  if (matchesPrefix(input.pathname, VIP_PREFIX) && isMobileUserAgent(input.userAgent)) {
+  if (isVip && isMobileUserAgent(input.userAgent)) {
     return {
       action: "redirect",
       destination: resolveWhatsAppVipGroupUrl(input.vipGroupUrl),
