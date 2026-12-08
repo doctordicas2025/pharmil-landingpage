@@ -11,13 +11,16 @@ import {
 } from "@/lib/funnel/whatsapp-quiz";
 
 import { ArrowRightIcon } from "./FunnelIcons";
+import { useQuizMedicao } from "./useQuizMedicao";
 
 interface QuizAvaliacaoClientProps {
   whatsappUrl: string;
   fromMetaAd: boolean;
+  medicaoAtiva: boolean;
 }
 
-export function QuizAvaliacaoClient({ whatsappUrl, fromMetaAd }: QuizAvaliacaoClientProps) {
+export function QuizAvaliacaoClient({ whatsappUrl, fromMetaAd, medicaoAtiva }: QuizAvaliacaoClientProps) {
+  const registrarEtapa = useQuizMedicao(medicaoAtiva);
   const [stageIndex, setStageIndex] = useState(0);
   const [answers, setAnswers] = useState<WhatsAppQuizAnswers>({});
   const heading = useRef<HTMLHeadingElement>(null);
@@ -103,7 +106,8 @@ export function QuizAvaliacaoClient({ whatsappUrl, fromMetaAd }: QuizAvaliacaoCl
                   );
                   return (
                     <a aria-describedby="quiz-instrucao" className={className}
-                      href={href ?? undefined} key={option.value} rel="noreferrer" style={style}>
+                      href={href ?? undefined} key={option.value} onClick={href ? () => registrarEtapa(3) : undefined}
+                      rel="noreferrer" style={style}>
                       {content}
                     </a>
                   );
@@ -114,6 +118,7 @@ export function QuizAvaliacaoClient({ whatsappUrl, fromMetaAd }: QuizAvaliacaoCl
                     onClick={() => {
                       setAnswers((previous) => ({ ...previous, [currentStep.id]: option.value }));
                       setStageIndex(stageIndex + 1);
+                      registrarEtapa(stageIndex + 1);
                     }}
                     style={style} type="button">
                     {content}

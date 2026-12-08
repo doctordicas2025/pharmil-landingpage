@@ -9,6 +9,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
+  COOKIE_SESSAO_QUIZ,
+  DURACAO_SESSAO_QUIZ,
+  classificarOrigemDoQuiz,
+  emitirSessaoDoQuiz,
+  lerSessaoDoQuiz,
+  medicaoQuizNoDominio,
+} from "@/lib/funnel/quiz-medicao-servidor";
+
+import {
   ATTRIBUTION_COOKIE_MAX_AGE_SECONDS,
   ATTRIBUTION_COOKIE_NAME,
   evaluateFunnelRoute,
@@ -21,6 +30,26 @@ function applyAttributionCookie(response: NextResponse, serializedCookie: string
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: ATTRIBUTION_COOKIE_MAX_AGE_SECONDS,
+  });
+}
+
+function prepararSessaoDoQuiz(request: NextRequest, response: NextResponse, utmSource?: string) {
+  if (request.method !== "GET" || request.nextUrl.pathname !== "/avaliacao"
+    || !medicaoQuizNoDominio(request.nextUrl.hostname)) return;
+
+  const segredo = process.env.QUIZ_LANDING_INGEST_SECRET?.trim();
+  if (!segredo || segredo.length < 32) return;
+
+  const origem = classificarOrigemDoQuiz(utmSource);
+  const atual = lerSessaoDoQuiz(request.cookies.get(COOKIE_SESSAO_QUIZ)?.value, segredo);
+  if (atual?.origem === origem) return;
+
+  response.cookies.set(COOKIE_SESSAO_QUIZ, emitirSessaoDoQuiz(origem, segredo), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: true,
+    path: "/",
+    maxAge: DURACAO_SESSAO_QUIZ,
   });
 }
 
@@ -61,6 +90,7 @@ export function proxy(request: NextRequest) {
 
   if (decision.action === "allow") {
     applyAttributionCookie(response, decision.serializedCookie);
+    prepararSessaoDoQuiz(request, response, decision.attribution.utm_source);
   }
 
   return response;

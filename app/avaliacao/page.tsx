@@ -76,6 +76,7 @@ export default async function AvaliacaoPage({
     && attribution.utm_medium?.toLowerCase() === "cpc";
   // Canal PHARMIL 4 no Chatwoot, sessão pharmil5 da Lívia.
   const whatsappUrl = buildDirectWhatsAppUrl(process.env.WHATSAPP_QUIZ_NUMBER?.trim() || "5511981273192");
+  const medicaoAtiva = (process.env.QUIZ_LANDING_INGEST_SECRET?.trim().length ?? 0) >= 32;
 
   return (
     <div className="funnel-page">
@@ -105,7 +106,11 @@ export default async function AvaliacaoPage({
           </p>
         </div>
 
-        <QuizAvaliacaoClient fromMetaAd={fromMetaAd} whatsappUrl={whatsappUrl} />
+        <QuizAvaliacaoClient
+          fromMetaAd={fromMetaAd}
+          medicaoAtiva={medicaoAtiva}
+          whatsappUrl={whatsappUrl}
+        />
 
         <section aria-label="Garantias operacionais Pharmil" className="funnel-trust">
           {TRUST_SIGNALS.map((signal) => (
