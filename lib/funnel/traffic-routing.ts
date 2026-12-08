@@ -1,11 +1,8 @@
 // =============================================================
-// Pharmil — Edge Traffic Routing & Bot Filtering (/avaliacao e /vip)
+// Pharmil — Rotas do quiz e do grupo VIP
 //
-// Módulo puro (sem imports de Node ou bibliotecas externas).
-// Valida parâmetros de origem (utm_source, fbclid, ttclid), filtra
-// crawlers/automação, reescreve tráfego sem atribuição para /institucional
-// (mantendo a URL original na barra de endereços) e direciona tráfego
-// mobile atribuído de /vip diretamente ao Grupo VIP oficial no WhatsApp.
+// /avaliacao lê a origem da própria URL e encaminha acessos diretos
+// à página institucional. /vip aplica as regras do convite WhatsApp.
 // =============================================================
 
 export const ATTRIBUTION_COOKIE_NAME = "pharmil_attr";
@@ -75,6 +72,11 @@ export type FunnelRouteDecision =
       action: "rewrite";
       destination: string;
       reason: "bot_filtered" | "missing_attribution";
+    }
+  | {
+      action: "redirect";
+      destination: string;
+      reason: "quiz_without_utm";
     }
   | {
       action: "redirect";
@@ -250,6 +252,14 @@ export function evaluateFunnelRoute(input: EvaluateFunnelRouteInput): FunnelRout
     return { action: "pass" };
   }
 
+  if (isQuiz && !sanitizeTrackingValue(input.searchParams.get("utm_source"))) {
+    return {
+      action: "redirect",
+      destination: INSTITUTIONAL_FALLBACK_PATH,
+      reason: "quiz_without_utm",
+    };
+  }
+
   if (isVip && isAutomatedBotRequest(input.userAgent, input.asNumber)) {
     return {
       action: "rewrite",
@@ -265,7 +275,6 @@ export function evaluateFunnelRoute(input: EvaluateFunnelRouteInput): FunnelRout
   );
 
   const hasAttribution = hasQualifiedCampaignAttribution(attribution);
-  if (isQuiz && !hasAttribution) return { action: "pass" };
 
   const strict = input.strictAttribution ?? true;
   if (isVip && strict && !hasAttribution) {
