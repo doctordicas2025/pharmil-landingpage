@@ -74,7 +74,8 @@ export default async function AvaliacaoPage({
   const attribution = extractAttribution(toUrlSearchParams(await searchParams));
   const fromMetaAd = attribution.utm_source?.toLowerCase() === "meta"
     && attribution.utm_medium?.toLowerCase() === "cpc";
-  const whatsappUrl = buildDirectWhatsAppUrl(process.env.NEXT_PUBLIC_WHATSAPP_OFFICIAL_NUMBER);
+  // Canal PHARMIL 4 no Chatwoot, sessão pharmil5 da Lívia.
+  const whatsappUrl = buildDirectWhatsAppUrl(process.env.WHATSAPP_QUIZ_NUMBER?.trim() || "5511981273192");
 
   return (
     <div className="funnel-page">
