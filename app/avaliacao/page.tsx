@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { cookies } from "next/headers";
 
 import {
   ColdChainIcon,
@@ -10,27 +9,25 @@ import {
 } from "@/components/funnel/FunnelIcons";
 import { QuizAvaliacaoClient } from "@/components/funnel/QuizAvaliacaoClient";
 import { DotPill, IconBox } from "@/design-system";
-import {
-  ATTRIBUTION_COOKIE_NAME,
-  extractAttribution,
-} from "@/lib/funnel/traffic-routing";
+import { buildDirectWhatsAppUrl } from "@/lib/funnel/quiz-config";
+import { extractAttribution } from "@/lib/funnel/traffic-routing";
+
+const DESCRIPTION =
+  "Responda 3 perguntas rápidas e converse com a equipe Pharmil no WhatsApp.";
 
 export const metadata: Metadata = {
   title: { absolute: "Pharmil · Avaliação Rápida de Rotina" },
-  description:
-    "Responda 4 perguntas rápidas para organizar seus objetivos e receber atendimento informativo da equipe Pharmil.",
+  description: DESCRIPTION,
   openGraph: {
     title: "Pharmil · Avaliação Rápida de Rotina",
-    description:
-      "Responda 4 perguntas rápidas para organizar seus objetivos e receber atendimento informativo da equipe Pharmil.",
+    description: DESCRIPTION,
     locale: "pt_BR",
     type: "website",
   },
   twitter: {
     card: "summary",
     title: "Pharmil · Avaliação Rápida de Rotina",
-    description:
-      "Responda 4 perguntas rápidas para organizar seus objetivos e receber atendimento informativo da equipe Pharmil.",
+    description: DESCRIPTION,
   },
   robots: { index: false, follow: false },
 };
@@ -74,14 +71,10 @@ export default async function AvaliacaoPage({
 }: {
   searchParams: Promise<SearchParamsRecord>;
 }) {
-  const [resolvedParams, cookieStore] = await Promise.all([
-    searchParams,
-    cookies(),
-  ]);
-  const attribution = extractAttribution(
-    toUrlSearchParams(resolvedParams),
-    cookieStore.get(ATTRIBUTION_COOKIE_NAME)?.value,
-  );
+  const attribution = extractAttribution(toUrlSearchParams(await searchParams));
+  const fromMetaAd = attribution.utm_source?.toLowerCase() === "meta"
+    && attribution.utm_medium?.toLowerCase() === "cpc";
+  const whatsappUrl = buildDirectWhatsAppUrl(process.env.NEXT_PUBLIC_WHATSAPP_OFFICIAL_NUMBER);
 
   return (
     <div className="funnel-page">
@@ -107,12 +100,11 @@ export default async function AvaliacaoPage({
         <div className="funnel-intro">
           <DotPill>Canal Oficial Pharmil · Avaliação gratuita</DotPill>
           <p className="funnel-intro__caption">
-            4 perguntas rápidas para direcionar seu atendimento e liberar o acesso ao
-            Grupo VIP oficial.
+            Responda 3 perguntas rápidas e converse com a equipe no WhatsApp.
           </p>
         </div>
 
-        <QuizAvaliacaoClient attribution={attribution} />
+        <QuizAvaliacaoClient fromMetaAd={fromMetaAd} whatsappUrl={whatsappUrl} />
 
         <section aria-label="Garantias operacionais Pharmil" className="funnel-trust">
           {TRUST_SIGNALS.map((signal) => (

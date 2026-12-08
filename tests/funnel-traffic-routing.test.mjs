@@ -31,7 +31,7 @@ describe("funnel traffic routing & bot filtering (/avaliacao e /vip)", () => {
     assert.deepEqual(decision, { action: "pass" });
   });
 
-  it("filtra crawlers, preview bots e automacao com rewrite interno para /institucional", () => {
+  it("mantém o filtro legado de crawlers do convite /vip", () => {
     const botAgents = [
       "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
       "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
@@ -42,7 +42,7 @@ describe("funnel traffic routing & bot filtering (/avaliacao e /vip)", () => {
       "",
     ];
 
-    for (const pathname of ["/avaliacao", "/vip"]) {
+    for (const pathname of ["/vip"]) {
       for (const ua of botAgents) {
         assert.equal(isAutomatedBotRequest(ua), true);
         const decision = evaluateFunnelRoute({
@@ -67,8 +67,8 @@ describe("funnel traffic routing & bot filtering (/avaliacao e /vip)", () => {
     assert.equal(isAutomatedBotRequest(TIKTOK_IN_APP, "15169"), false);
   });
 
-  it("reescreve visitante humano sem atribuicao em /avaliacao e /vip para /institucional", () => {
-    for (const pathname of ["/avaliacao", "/vip"]) {
+  it("mantém a regra de atribuição da rota legada /vip", () => {
+    for (const pathname of ["/vip"]) {
       const decision = evaluateFunnelRoute({
         pathname,
         searchParams: new URLSearchParams(),
@@ -79,6 +79,19 @@ describe("funnel traffic routing & bot filtering (/avaliacao e /vip)", () => {
         destination: "/institucional",
         reason: "missing_attribution",
       });
+    }
+  });
+
+
+  it("abre o quiz sem parâmetros mesmo quando o navegador não tem atribuição", () => {
+    for (const userAgent of [REAL_IOS_CHROME, REAL_DESKTOP_CHROME, "facebookexternalhit/1.1"]) {
+      for (const query of ["", "tm_source=meta&utm_medium=cpc"]) {
+        assert.deepEqual(evaluateFunnelRoute({
+          pathname: "/avaliacao",
+          searchParams: new URLSearchParams(query),
+          userAgent,
+        }), { action: "pass" });
+      }
     }
   });
 
