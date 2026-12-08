@@ -3,7 +3,6 @@ export const WHATSAPP_QUIZ_STEPS = [
     id: "objetivo",
     summaryLabel: "Objetivo",
     title: "O que você busca hoje?",
-    description: "Você pode voltar e ajustar suas escolhas antes de enviar.",
     options: [
       { value: "perder_peso", label: "Perder peso" },
       { value: "manter_peso", label: "Manter o peso" },
@@ -11,21 +10,13 @@ export const WHATSAPP_QUIZ_STEPS = [
     ],
   },
   {
-    id: "preferencia",
-    summaryLabel: "Preferência",
-    title: "Como você prefere seguir?",
-    description: "A imagem ilustra a caixa térmica da TG. Você pode tirar dúvidas sobre a entrega e o acompanhamento pelo WhatsApp.",
-    options: [
-      { value: "acompanhamento", label: "Quero acompanhamento" },
-      { value: "produto", label: "Só quero saber sobre a ampola" },
-      { value: "decidindo", label: "Ainda estou decidindo" },
-    ],
+    id: "whatsapp",
+    title: "Qual é seu WhatsApp?",
   },
   {
     id: "momento",
     summaryLabel: "Quando pretende começar",
     title: "Quando você pensa em começar?",
-    description: "Sua escolha abre o WhatsApp com as respostas prontas pra você conferir e enviar.",
     options: [
       { value: "proximos_dias", label: "Nos próximos dias" },
       { value: "proximas_semanas", label: "Nas próximas semanas" },
@@ -34,8 +25,15 @@ export const WHATSAPP_QUIZ_STEPS = [
   },
 ] as const;
 
-export type WhatsAppQuizStepId = (typeof WHATSAPP_QUIZ_STEPS)[number]["id"];
+type WhatsAppQuizStepId = Exclude<(typeof WHATSAPP_QUIZ_STEPS)[number]["id"], "whatsapp">;
 export type WhatsAppQuizAnswers = Partial<Record<WhatsAppQuizStepId, string>>;
+
+export function normalizarWhatsAppDoQuiz(valor: string): string | null {
+  if (valor.length > 40 || !/^\+?[\d\s().-]+$/.test(valor.trim())) return null;
+  const digitos = valor.replace(/\D/g, "");
+  const nacional = digitos.startsWith("55") && digitos.length >= 12 ? digitos.slice(2) : digitos;
+  return /^[1-9]{2}9?\d{8}$/.test(nacional) && !/^(\d)\1+$/.test(nacional.slice(-8)) ? "55" + nacional : null;
+}
 
 export function buildWhatsAppQuizHref(
   officialUrl: string,
@@ -48,10 +46,11 @@ export function buildWhatsAppQuizHref(
   const lines = [introduction, ""];
 
   for (const step of WHATSAPP_QUIZ_STEPS) {
+    if (step.id === "whatsapp" || answers[step.id] === undefined) continue;
     const answer = step.options.find((option) => option.value === answers[step.id]);
     if (!answer) return null;
     lines.push(step.summaryLabel + ": " + answer.label);
   }
 
-  return officialUrl + "?text=" + encodeURIComponent(lines.join("\n"));
+  return officialUrl + "?text=" + encodeURIComponent(lines.join("\n").trim());
 }

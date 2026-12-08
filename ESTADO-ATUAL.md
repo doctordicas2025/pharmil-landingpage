@@ -4,6 +4,7 @@ A landing concentra a apresentação institucional, o catálogo e os formulário
 
 ## Em andamento
 
+- As variações Ação, Dúvida e Decisão estão em codex/quiz-variacoes-whatsapp. Antes de publicar a landing, homologar a captura no painel e o envio pela sessão pharmil5.
 - A integração do cadastro ao CRM ainda aguarda confirmação de configuração em produção e de uma gravação por um fluxo autorizado. A última conferência registrada ocorreu em 25/11.
 - A reformulação visual de `/`, `/avaliacao` e `/catalogo` entrou em `bc8ae81`. A passagem de acabamento passou na suíte local. A conferência visual posterior à última rodada de CSS continua pendente.
 
@@ -14,6 +15,7 @@ A landing concentra a apresentação institucional, o catálogo e os formulário
 
 ## Últimas mudanças
 
+- 2026-12-08 19:17 · Codex · Quiz registra WhatsApp com consentimento na segunda etapa e usa sessão assinada por variante. O contato direto segue disponível.
 - 2026-12-08 16:53 · Antigravity · Setup unificado local/nuvem em `scripts/env-setup.sh` e `.agents/environment.json` (dependências Node, heap 4 GB, autor `doctordicas2025` e Codex CLI `0.174.0`).
 - 2026-12-08 03:44 · Codex · A última etapa do quiz direciona para a Lívia no canal PHARMIL 4 do Chatwoot, sessão pharmil5 da WAHA. A frase do quiz identifica o contato.
 - 2026-12-08 03:29 · Codex · O quiz registra uma visita por sessão do navegador, primeira e segunda respostas e clique no WhatsApp no relatório do painel. O envio é próprio e guarda só sessão, origem e etapa. Há uma nova tentativa em caso de falha transitória, e a prévia da Vercel fica fora da medição de produção. A coleta exige sessão assinada emitida pela página, e a última etapa abre a Lívia no PHARMIL 4.

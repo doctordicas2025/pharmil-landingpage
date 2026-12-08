@@ -9,12 +9,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
-  COOKIE_SESSAO_QUIZ,
   DURACAO_SESSAO_QUIZ,
   classificarOrigemDoQuiz,
+  cookieDaVarianteDoQuiz,
   emitirSessaoDoQuiz,
   lerSessaoDoQuiz,
   medicaoQuizNoDominio,
+  varianteDoQuiz,
 } from "@/lib/funnel/quiz-medicao-servidor";
 
 import {
@@ -41,10 +42,12 @@ function prepararSessaoDoQuiz(request: NextRequest, response: NextResponse, utmS
   if (!segredo || segredo.length < 32) return;
 
   const origem = classificarOrigemDoQuiz(utmSource);
-  const atual = lerSessaoDoQuiz(request.cookies.get(COOKIE_SESSAO_QUIZ)?.value, segredo);
-  if (atual?.origem === origem) return;
+  const variante = varianteDoQuiz(request.nextUrl.searchParams.get("variante"));
+  const nomeDoCookie = cookieDaVarianteDoQuiz(variante);
+  const atual = lerSessaoDoQuiz(request.cookies.get(nomeDoCookie)?.value, segredo);
+  if (atual?.origem === origem && (atual.variante ?? "controle") === variante) return;
 
-  response.cookies.set(COOKIE_SESSAO_QUIZ, emitirSessaoDoQuiz(origem, segredo), {
+  response.cookies.set(nomeDoCookie, emitirSessaoDoQuiz(origem, segredo, undefined, undefined, variante), {
     httpOnly: true,
     sameSite: "lax",
     secure: true,

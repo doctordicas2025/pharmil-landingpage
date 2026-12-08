@@ -1,19 +1,21 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
+import type { VarianteDoQuiz } from "@/lib/funnel/quiz-medicao-servidor";
 
 const API_MEDICAO = "/api/quiz/medicao";
 
-export function useQuizMedicao(ativa: boolean) {
+export function useQuizMedicao(ativa: boolean, variante: VarianteDoQuiz) {
+  const destino = API_MEDICAO + "?variante=" + variante;
   const registrar = useCallback((etapa: number) => {
     if (!ativa) return;
 
     try {
       const corpo = JSON.stringify({ etapa });
-      if (etapa === 3 && navigator.sendBeacon?.(API_MEDICAO, new Blob([corpo], { type: "application/json" }))) {
+      if (etapa === 3 && navigator.sendBeacon?.(destino, new Blob([corpo], { type: "application/json" }))) {
         return;
       }
-      void fetch(API_MEDICAO, {
+      void fetch(destino, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: corpo,
@@ -22,7 +24,7 @@ export function useQuizMedicao(ativa: boolean) {
     } catch {
       // A medição é independente da navegação e das respostas do quiz.
     }
-  }, [ativa]);
+  }, [ativa, destino]);
 
   useEffect(() => {
     if (!ativa) return;

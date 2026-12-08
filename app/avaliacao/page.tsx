@@ -10,10 +10,18 @@ import {
 import { QuizAvaliacaoClient } from "@/components/funnel/QuizAvaliacaoClient";
 import { DotPill, IconBox } from "@/design-system";
 import { buildDirectWhatsAppUrl } from "@/lib/funnel/quiz-config";
+import { varianteDoQuiz, type VarianteDoQuiz } from "@/lib/funnel/quiz-medicao-servidor";
 import { extractAttribution } from "@/lib/funnel/traffic-routing";
 
 const DESCRIPTION =
-  "Responda 3 perguntas rápidas e converse com a equipe Pharmil no WhatsApp.";
+  "Faça a avaliação rápida da Pharmil e tire suas dúvidas pelo WhatsApp.";
+
+const ABERTURAS: Record<VarianteDoQuiz, string | null> = {
+  controle: null,
+  acao: "Quer perder peso? Comece aqui.",
+  duvida: "Chega de pesquisar no escuro.",
+  decisao: "Tire suas dúvidas antes de escolher.",
+};
 
 export const metadata: Metadata = {
   title: { absolute: "Pharmil · Avaliação Rápida de Rotina" },
@@ -71,7 +79,9 @@ export default async function AvaliacaoPage({
 }: {
   searchParams: Promise<SearchParamsRecord>;
 }) {
-  const attribution = extractAttribution(toUrlSearchParams(await searchParams));
+  const params = toUrlSearchParams(await searchParams);
+  const attribution = extractAttribution(params);
+  const variante = varianteDoQuiz(params.get("variante"));
   const fromMetaAd = attribution.utm_source?.toLowerCase() === "meta"
     && attribution.utm_medium?.toLowerCase() === "cpc";
   // Canal PHARMIL 4 no Chatwoot, sessão pharmil5 da Lívia.
@@ -101,14 +111,13 @@ export default async function AvaliacaoPage({
       <main className="funnel-main" id="conteudo">
         <div className="funnel-intro">
           <DotPill>Canal Oficial Pharmil · Avaliação gratuita</DotPill>
-          <p className="funnel-intro__caption">
-            Responda 3 perguntas rápidas e converse com a equipe no WhatsApp.
-          </p>
         </div>
 
         <QuizAvaliacaoClient
           fromMetaAd={fromMetaAd}
+          gancho={ABERTURAS[variante]}
           medicaoAtiva={medicaoAtiva}
+          variante={variante}
           whatsappUrl={whatsappUrl}
         />
 
