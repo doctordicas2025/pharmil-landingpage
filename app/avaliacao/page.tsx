@@ -10,6 +10,7 @@ import {
 import { QuizAvaliacaoClient } from "@/components/funnel/QuizAvaliacaoClient";
 import { DotPill, IconBox } from "@/design-system";
 import { buildDirectWhatsAppUrl } from "@/lib/funnel/quiz-config";
+import { classificarOrigemDoQuiz } from "@/lib/funnel/quiz-medicao-servidor";
 import { extractAttribution } from "@/lib/funnel/traffic-routing";
 
 const DESCRIPTION =
@@ -104,7 +105,11 @@ export default async function AvaliacaoPage({
           </p>
         </div>
 
-        <QuizAvaliacaoClient fromMetaAd={fromMetaAd} whatsappUrl={whatsappUrl} />
+        <QuizAvaliacaoClient
+          fromMetaAd={fromMetaAd}
+          origemDaMedicao={classificarOrigemDoQuiz(attribution.utm_source)}
+          whatsappUrl={whatsappUrl}
+        />
 
         <section aria-label="Garantias operacionais Pharmil" className="funnel-trust">
           {TRUST_SIGNALS.map((signal) => (

@@ -14,6 +14,7 @@ A landing concentra a apresentação institucional, o catálogo e os formulário
 
 ## Últimas mudanças
 
+- 2026-12-08 03:29 · Codex · O quiz registra uma visita por sessão do navegador, primeira e segunda respostas e clique no WhatsApp no relatório do painel. O envio é próprio, assíncrono e guarda só origem e etapa, com a aferição sintética separada.
 - 2026-12-08 02:38 · Codex · Sem utm_source na URL, /avaliacao redireciona à institucional mesmo com cookie de campanha. O endereço com utm_source abre o quiz. FUNNEL_STRICT_ROUTING segue aplicado ao convite VIP.
 - 2026-12-08 02:27 · Codex · O quiz ganhou uma imagem e uma orientação curta por etapa, com a caixa térmica da TG e “Hoje” ampliado no calendário para celular. As artes em WebP usam a foto da loja como referência da caixa.
 
@@ -24,6 +25,5 @@ A landing concentra a apresentação institucional, o catálogo e os formulário
 - 01/12/2026 02:04 Brasília · GitHub Actions · a execução externa confirmou as duas verificações de banco e atendimento. [Execução e etapas](https://github.com/doctordicas2025/pharmil-landingpage/actions/runs/46580360212)
 - 29/11/2026 03:57 Brasília · Antigravity e Claude · `bc8ae81` reúne a identidade visual de 2026, a home editorial e os ajustes no catálogo e no funil.
 - 29/11/2026 01:21 Brasília · Codex · `caed7c0` acrescenta a disponibilidade do atendimento à verificação externa.
-- 25/11/2026 16:28 Brasília · Antigravity · `1afe063` unifica o contato oficial do funil nas páginas e no formulário.
 
-[Entradas anteriores](https://github.com/doctordicas2025/pharmil-landingpage/blob/55718f7920b020a8a086032cf5bbacbc40f82ca9/ESTADO-ATUAL.md#últimas-mudanças)
+[Entradas anteriores](https://github.com/doctordicas2025/pharmil-landingpage/blob/452a11e816ab8d059119a6de82d116f7826748e2/ESTADO-ATUAL.md#últimas-mudanças)
