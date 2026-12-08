@@ -63,19 +63,26 @@ export async function encaminharMedicaoDoQuiz(
   if (!validado.success) return resposta(400);
 
   const origem = classificarOrigemDoQuiz(origemDoReferer(pedido, origemDoSite) ?? opcoes.origemDoCookie);
-  try {
-    const envio = await (opcoes.transporte ?? fetch)(DESTINO_MEDICAO, {
-      method: "POST",
-      redirect: "error",
-      headers: { authorization: "Bearer " + segredo, "content-type": "application/json" },
-      body: JSON.stringify({ ...validado.data, origem }),
-      signal: AbortSignal.timeout(5000),
-    });
-    if (envio.status === 204) return resposta(204);
-
-    console.warn("[quiz-medicao] painel_nao_confirmou", { status: envio.status });
-  } catch {
-    console.warn("[quiz-medicao] painel_indisponivel");
+  const payload = JSON.stringify({ ...validado.data, origem });
+  let statusDoPainel: number | null = null;
+  // A gravação é idempotente. Uma oscilação curta pode ser repetida com o mesmo ID.
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
+    try {
+      const envio = await (opcoes.transporte ?? fetch)(DESTINO_MEDICAO, {
+        method: "POST",
+        redirect: "error",
+        headers: { authorization: "Bearer " + segredo, "content-type": "application/json" },
+        body: payload,
+        signal: AbortSignal.timeout(4500),
+      });
+      if (envio.status === 204) return resposta(204);
+      statusDoPainel = envio.status;
+      if (statusDoPainel < 500) break;
+    } catch {
+      statusDoPainel = null;
+    }
+    if (tentativa === 0) await new Promise((resolve) => setTimeout(resolve, 250));
   }
+  console.warn("[quiz-medicao] painel_nao_confirmou", { status: statusDoPainel });
   return resposta(503);
 }

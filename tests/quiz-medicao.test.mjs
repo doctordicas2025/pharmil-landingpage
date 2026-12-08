@@ -62,6 +62,23 @@ describe("encaminhamento da medição própria do quiz", () => {
     assert.equal((await encaminharMedicaoDoQuiz(pedido({ sessionId: "a".repeat(400), etapa: 0 }), transport)).status, 413);
   });
 
+
+  it("tenta uma vez de novo quando o painel oscila e repete a mesma sessão", async () => {
+    const recebidos = [];
+    const response = await encaminharMedicaoDoQuiz(pedido({ sessionId: ID, etapa: 1 }), {
+      segredo: SEGREDO_DE_TESTE,
+      transporte: async (_url, inicial) => {
+        recebidos.push(JSON.parse(inicial.body));
+        return new Response(null, { status: recebidos.length === 1 ? 503 : 204 });
+      },
+    });
+    assert.equal(response.status, 204);
+    assert.deepEqual(recebidos, [
+      { sessionId: ID, origem: "meta", etapa: 1 },
+      { sessionId: ID, origem: "meta", etapa: 1 },
+    ]);
+  });
+
   it("aferição sintética usa origem teste e redirecionamento do painel vira falha", async () => {
     const response = await encaminharMedicaoDoQuiz(pedido({ sessionId: ID, etapa: 3 }, {
       referer: SITE + "/avaliacao?utm_source=pharmil_quiz_qa",
