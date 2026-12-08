@@ -151,6 +151,18 @@
   animation: funnelStepIn 280ms var(--ease-out) both;
 }
 
+.funnel-step__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius-card) - var(--space-4));
+  background: var(--color-peach);
+}
+
+.funnel-step-enter .funnel-options {
+  margin-top: var(--space-5);
+}
+
 @keyframes funnelStepIn {
   from {
     opacity: 0;

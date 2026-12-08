@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { Button, Card, CardBody } from "@/design-system";
@@ -64,16 +65,24 @@ export function QuizAvaliacaoClient({ whatsappUrl, fromMetaAd }: QuizAvaliacaoCl
       <CardBody>
         <div className="funnel-card__body">
           <div className="funnel-step-enter" key={currentStep.id}>
+            <Image
+              alt=""
+              className="funnel-step__art"
+              fetchPriority={stageIndex === 0 ? "high" : "auto"}
+              height={422}
+              loading="eager"
+              sizes="(max-width: 42rem) calc(100vw - 5rem), 37rem"
+              src={`/images/avaliacao/${currentStep.id}.webp`}
+              width={1120}
+            />
             <h1 className="funnel-card__title" id="quiz-pergunta" ref={heading} tabIndex={-1}>
               {currentStep.title}
             </h1>
-            {lastStep ? (
-              <p className="funnel-card__subtitle" id="quiz-aviso-whatsapp">
-                Ao escolher, você abre o WhatsApp com as respostas preenchidas e confirma o envio por lá.
-              </p>
-            ) : null}
+            <p className="funnel-card__subtitle" id="quiz-instrucao">
+              {currentStep.description}
+            </p>
 
-            <div aria-labelledby="quiz-pergunta" className="funnel-options" role="group">
+            <div aria-describedby="quiz-instrucao" aria-labelledby="quiz-pergunta" className="funnel-options" role="group">
               {currentStep.options.map((option, index) => {
                 const selected = answers[currentStep.id] === option.value;
                 const className = selected ? "funnel-option is-selected" : "funnel-option";
@@ -93,7 +102,7 @@ export function QuizAvaliacaoClient({ whatsappUrl, fromMetaAd }: QuizAvaliacaoCl
                     fromMetaAd,
                   );
                   return (
-                    <a aria-describedby="quiz-aviso-whatsapp" className={className}
+                    <a aria-describedby="quiz-instrucao" className={className}
                       href={href ?? undefined} key={option.value} rel="noreferrer" style={style}>
                       {content}
                     </a>
