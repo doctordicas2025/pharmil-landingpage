@@ -10,19 +10,17 @@ import {
   type WhatsAppQuizAnswers,
 } from "@/lib/funnel/whatsapp-quiz";
 
-import type { OrigemMedicaoQuiz } from "@/lib/funnel/quiz-sessao";
-
 import { ArrowRightIcon } from "./FunnelIcons";
 import { useQuizMedicao } from "./useQuizMedicao";
 
 interface QuizAvaliacaoClientProps {
   whatsappUrl: string;
   fromMetaAd: boolean;
-  origemDaMedicao: OrigemMedicaoQuiz;
+  medicaoAtiva: boolean;
 }
 
-export function QuizAvaliacaoClient({ whatsappUrl, fromMetaAd, origemDaMedicao }: QuizAvaliacaoClientProps) {
-  const registrarEtapa = useQuizMedicao(origemDaMedicao);
+export function QuizAvaliacaoClient({ whatsappUrl, fromMetaAd, medicaoAtiva }: QuizAvaliacaoClientProps) {
+  const registrarEtapa = useQuizMedicao(medicaoAtiva);
   const [stageIndex, setStageIndex] = useState(0);
   const [answers, setAnswers] = useState<WhatsAppQuizAnswers>({});
   const heading = useRef<HTMLHeadingElement>(null);

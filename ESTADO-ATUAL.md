@@ -14,7 +14,7 @@ A landing concentra a apresentação institucional, o catálogo e os formulário
 
 ## Últimas mudanças
 
-- 2026-12-08 03:29 · Codex · O quiz registra uma visita por sessão do navegador, primeira e segunda respostas e clique no WhatsApp no relatório do painel. O envio é próprio e guarda só sessão, origem e etapa. Há uma nova tentativa em caso de falha transitória, e a prévia da Vercel fica fora da medição de produção.
+- 2026-12-08 03:29 · Codex · O quiz registra uma visita por sessão do navegador, primeira e segunda respostas e clique no WhatsApp no relatório do painel. O envio é próprio e guarda só sessão, origem e etapa. Há uma nova tentativa em caso de falha transitória, e a prévia da Vercel fica fora da medição de produção. A coleta exige sessão assinada emitida pela página, e a última etapa abre a Lívia no PHARMIL 4.
 - 2026-12-08 02:38 · Codex · Sem utm_source na URL, /avaliacao redireciona à institucional mesmo com cookie de campanha. O endereço com utm_source abre o quiz. FUNNEL_STRICT_ROUTING segue aplicado ao convite VIP.
 - 2026-12-08 02:27 · Codex · O quiz ganhou uma imagem e uma orientação curta por etapa, com a caixa térmica da TG e “Hoje” ampliado no calendário para celular. As artes em WebP usam a foto da loja como referência da caixa.
 

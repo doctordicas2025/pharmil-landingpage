@@ -10,7 +10,6 @@ import {
 import { QuizAvaliacaoClient } from "@/components/funnel/QuizAvaliacaoClient";
 import { DotPill, IconBox } from "@/design-system";
 import { buildDirectWhatsAppUrl } from "@/lib/funnel/quiz-config";
-import { classificarOrigemDoQuiz } from "@/lib/funnel/quiz-medicao-servidor";
 import { extractAttribution } from "@/lib/funnel/traffic-routing";
 
 const DESCRIPTION =
@@ -75,7 +74,9 @@ export default async function AvaliacaoPage({
   const attribution = extractAttribution(toUrlSearchParams(await searchParams));
   const fromMetaAd = attribution.utm_source?.toLowerCase() === "meta"
     && attribution.utm_medium?.toLowerCase() === "cpc";
-  const whatsappUrl = buildDirectWhatsAppUrl(process.env.NEXT_PUBLIC_WHATSAPP_OFFICIAL_NUMBER);
+  // Canal PHARMIL 4 no Chatwoot, sessão pharmil5 da Lívia.
+  const whatsappUrl = buildDirectWhatsAppUrl(process.env.WHATSAPP_QUIZ_NUMBER?.trim() || "5511981273192");
+  const medicaoAtiva = (process.env.QUIZ_LANDING_INGEST_SECRET?.trim().length ?? 0) >= 32;
 
   return (
     <div className="funnel-page">
@@ -107,7 +108,7 @@ export default async function AvaliacaoPage({
 
         <QuizAvaliacaoClient
           fromMetaAd={fromMetaAd}
-          origemDaMedicao={classificarOrigemDoQuiz(attribution.utm_source)}
+          medicaoAtiva={medicaoAtiva}
           whatsappUrl={whatsappUrl}
         />
 

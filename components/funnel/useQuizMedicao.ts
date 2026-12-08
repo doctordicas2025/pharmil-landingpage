@@ -1,24 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
-
-import { idDaSessaoDoQuiz, type OrigemMedicaoQuiz } from "@/lib/funnel/quiz-sessao";
+import { useCallback, useEffect } from "react";
 
 const API_MEDICAO = "/api/quiz/medicao";
 
-export function useQuizMedicao(origem: OrigemMedicaoQuiz) {
-  const sessao = useRef<{ id: string; origem: OrigemMedicaoQuiz } | null>(null);
-
+export function useQuizMedicao(ativa: boolean) {
   const registrar = useCallback((etapa: number) => {
+    if (!ativa) return;
+
     try {
-      if (sessao.current?.origem !== origem) {
-        const id = idDaSessaoDoQuiz({
-          getItem: (chave) => window.sessionStorage.getItem(chave),
-          setItem: (chave, valor) => window.sessionStorage.setItem(chave, valor),
-        }, origem);
-        sessao.current = { id, origem };
-      }
-      const corpo = JSON.stringify({ sessionId: sessao.current.id, etapa });
+      const corpo = JSON.stringify({ etapa });
       if (etapa === 3 && navigator.sendBeacon?.(API_MEDICAO, new Blob([corpo], { type: "application/json" }))) {
         return;
       }
@@ -31,9 +22,11 @@ export function useQuizMedicao(origem: OrigemMedicaoQuiz) {
     } catch {
       // A medição é independente da navegação e das respostas do quiz.
     }
-  }, [origem]);
+  }, [ativa]);
 
   useEffect(() => {
+    if (!ativa) return;
+
     function registrarQuandoVisivel() {
       if (document.visibilityState !== "visible") return;
       registrar(0);
@@ -43,7 +36,7 @@ export function useQuizMedicao(origem: OrigemMedicaoQuiz) {
     document.addEventListener("visibilitychange", registrarQuandoVisivel);
     registrarQuandoVisivel();
     return () => document.removeEventListener("visibilitychange", registrarQuandoVisivel);
-  }, [registrar]);
+  }, [ativa, registrar]);
 
   return registrar;
 }
