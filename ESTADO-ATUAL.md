@@ -14,6 +14,8 @@ A landing concentra a apresentação institucional, o catálogo e os formulário
 
 ## Últimas mudanças
 
+- 2026-12-08 02:27 · Codex · O quiz ganhou uma imagem e uma orientação curta por etapa, com a caixa térmica da TG e “Hoje” ampliado no calendário para celular. As artes em WebP usam a foto da loja como referência da caixa.
+
 - 2026-12-08 00:35 · Codex · /avaliacao abre com ou sem UTM e usa três perguntas. A última opção encaminha à conversa oficial no WhatsApp, com as respostas e a origem no texto.
 - 2026-12-03 16:24 · Claude · docs(agentes): regra de escopo fora do ESTADO (fica nas instruções do repositório).
 - 2026-12-01 18:53 · Codex · Ativada a entrada pelo kit de agentes e preservadas as instruções próprias do projeto.
