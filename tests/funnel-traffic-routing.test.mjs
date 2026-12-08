@@ -83,15 +83,32 @@ describe("funnel traffic routing & bot filtering (/avaliacao e /vip)", () => {
   });
 
 
-  it("abre o quiz sem parâmetros mesmo quando o navegador não tem atribuição", () => {
-    for (const userAgent of [REAL_IOS_CHROME, REAL_DESKTOP_CHROME, "facebookexternalhit/1.1"]) {
-      for (const query of ["", "tm_source=meta&utm_medium=cpc"]) {
+  it("redireciona /avaliacao sem utm_source mesmo se já houver um cookie de campanha", () => {
+    const campaignCookie = JSON.stringify({ utm_source: "meta", utm_medium: "cpc" });
+    for (const query of ["", "tm_source=meta&utm_medium=cpc", "fbclid=IwAR_abc123"]) {
+      for (const existingCookieRaw of [null, campaignCookie]) {
         assert.deepEqual(evaluateFunnelRoute({
           pathname: "/avaliacao",
           searchParams: new URLSearchParams(query),
-          userAgent,
-        }), { action: "pass" });
+          userAgent: REAL_IOS_CHROME,
+          existingCookieRaw,
+        }), {
+          action: "redirect",
+          destination: "/institucional",
+          reason: "quiz_without_utm",
+        });
       }
+    }
+  });
+
+  it("abre o quiz pelo mesmo endereço da campanha em qualquer navegador", () => {
+    for (const userAgent of [REAL_DESKTOP_CHROME, META_IN_APP, "facebookexternalhit/1.1"]) {
+      const decision = evaluateFunnelRoute({
+        pathname: "/avaliacao",
+        searchParams: new URLSearchParams("utm_source=meta&utm_medium=cpc"),
+        userAgent,
+      });
+      assert.equal(decision.action, "allow");
     }
   });
 
@@ -148,7 +165,7 @@ describe("funnel traffic routing & bot filtering (/avaliacao e /vip)", () => {
     }
   });
 
-  it("preserva cookie de atribuicao em recarregamento de /avaliacao", () => {
+  it("preserva os dados do clique quando o endereço do quiz ainda contém utm_source", () => {
     const first = evaluateFunnelRoute({
       pathname: "/avaliacao",
       searchParams: new URLSearchParams("ttclid=E_C_P_tiktok_999&utm_source=tiktok"),
@@ -161,7 +178,7 @@ describe("funnel traffic routing & bot filtering (/avaliacao e /vip)", () => {
 
     const reload = evaluateFunnelRoute({
       pathname: "/avaliacao",
-      searchParams: new URLSearchParams(),
+      searchParams: new URLSearchParams("utm_source=tiktok"),
       userAgent: TIKTOK_IN_APP,
       existingCookieRaw: first.serializedCookie,
     });
